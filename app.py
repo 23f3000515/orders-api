@@ -17,18 +17,6 @@ RATE_LIMIT_WINDOW = 10     # seconds
 app = FastAPI()
 
 # ---------------------------------------------------------------------------
-# CORS - no specific origin restriction given for this task, so allow all.
-# (If graded strictly on a single origin later, swap allow_origins to a list.)
-# ---------------------------------------------------------------------------
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["Retry-After", "X-Request-ID"],
-)
-
-# ---------------------------------------------------------------------------
 # Fixed order catalog: IDs 1..TOTAL_ORDERS
 # ---------------------------------------------------------------------------
 CATALOG: List[dict] = [
@@ -74,6 +62,19 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
 
 app.add_middleware(RateLimitMiddleware)
+
+# ---------------------------------------------------------------------------
+# CORS - added LAST so it wraps OUTERMOST, meaning every response (including
+# 429s from the rate limiter and any errors) still gets CORS headers.
+# No specific origin restriction given for this task, so allow all.
+# ---------------------------------------------------------------------------
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Retry-After", "X-Request-ID"],
+)
 
 
 # ---------------------------------------------------------------------------
